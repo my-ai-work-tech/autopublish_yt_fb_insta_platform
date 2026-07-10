@@ -1,0 +1,39 @@
+2026-07-10 13:42:18,027  INFO     [1338] [jmvlogs] Processing pipeline initiated for: bapa_hair_growth.mp4
+2026-07-10 13:42:18,033  INFO     [1338] [jmvlogs] -> Extracting context for metadata generation...
+2026-07-10 13:42:18,163  INFO     [1338] AFC is enabled with max remote calls: 10.
+2026-07-10 13:42:47,528  INFO     [1338] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2026-07-10 13:42:47,533  INFO     [1338] [jmvlogs] -> Text summaries generated via Gemini
+2026-07-10 13:42:47,533  INFO     [1338] [jmvlogs] -> Initializing YouTube upload...
+2026-07-10 13:42:47,594  INFO     [1338] file_cache is only supported with oauth2client<4.0.0
+2026-07-10 13:42:50,834  INFO     [1338] [jmvlogs] -> [SUCCESS] Uploaded to YouTube. Video ID: ucxCV7Scuns
+2026-07-10 13:42:50,834  INFO     [1338] [jmvlogs] -> Initiating Facebook Resumable Chunked Session...
+2026-07-10 13:42:51,114  ERROR    [1338] [jmvlogs] Facebook init failed: {'error': {'message': '(#100) No permission to publish the video', 'type': 'OAuthException', 'code': 100, 'fbtrace_id': 'AUrwnNCAR7gtb8GTj2yBsZP'}}
+2026-07-10 13:42:51,114  WARNING  [1338] [jmvlogs] -> Instagram setup incomplete. Skipping Instagram.
+2026-07-10 13:42:51,116  INFO     [1338] [jmvlogs] Pipeline completed successfully for bapa_hair_growth.mp4.
+2026-07-10 13:54:10,834  INFO     [1394] [jmvlogs] File already processed according to state file: bapa_hair_growth.mp4. Skipping.
+2026-07-10 14:10:01,887  WARNING  [1501] State file was corrupted, starting fresh.
+2026-07-10 14:10:01,887  INFO     [1501] [jmvlogs] Processing pipeline initiated for: bapa_hair_growth.mp4
+2026-07-10 14:10:01,888  INFO     [1501] [jmvlogs] -> Extracting context for metadata generation...
+2026-07-10 14:10:01,947  INFO     [1501] AFC is enabled with max remote calls: 10.
+2026-07-10 14:10:15,899  INFO     [1501] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2026-07-10 14:10:15,902  INFO     [1501] [jmvlogs] -> Text summaries generated via Gemini
+2026-07-10 14:10:15,902  INFO     [1501] [jmvlogs] -> Initializing YouTube upload...
+2026-07-10 14:10:15,906  INFO     [1501] file_cache is only supported with oauth2client<4.0.0
+2026-07-10 14:10:17,895  INFO     [1501] [jmvlogs] -> [SUCCESS] Uploaded to YouTube. Video ID: Gk7jaEbJz9U
+2026-07-10 14:10:17,895  INFO     [1501] [jmvlogs] -> Initiating Facebook Resumable Chunked Session...
+2026-07-10 14:10:18,202  ERROR    [1501] [jmvlogs] Facebook init failed: {'error': {'message': '(#100) No permission to publish the video', 'type': 'OAuthException', 'code': 100, 'fbtrace_id': 'ACWNSGX1ChGTAssrd5-cCzB'}}
+2026-07-10 14:10:18,203  WARNING  [1501] [jmvlogs] -> Instagram setup incomplete. Skipping Instagram.
+2026-07-10 14:10:18,211  INFO     [1501] [jmvlogs] Pipeline completed successfully for bapa_hair_growth.mp4.
+2026-07-10 15:32:14,255  INFO     [1655] [jmvlogs] File already processed according to state file: bapa_hair_growth.mp4. Skipping.
+2026-07-10 15:39:54,892  INFO     [1789] [jmvlogs] Processing pipeline initiated for: bapa_hair_growth.mp4
+2026-07-10 15:39:54,894  INFO     [1789] [jmvlogs] -> Extracting context for metadata generation...
+2026-07-10 15:39:54,961  INFO     [1789] AFC is enabled with max remote calls: 10.
+2026-07-10 15:40:17,819  INFO     [1789] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2026-07-10 15:40:17,822  INFO     [1789] [jmvlogs] -> Text summaries generated via Gemini
+2026-07-10 15:40:17,823  INFO     [1789] [jmvlogs] -> Initializing YouTube upload...
+2026-07-10 15:40:17,883  INFO     [1789] file_cache is only supported with oauth2client<4.0.0
+2026-07-10 15:40:20,515  INFO     [1789] [jmvlogs] -> [SUCCESS] Uploaded to YouTube. Video ID: eQGN0e2jPvU
+2026-07-10 15:40:20,515  INFO     [1789] [jmvlogs] -> Initiating Facebook Resumable Chunked Session...
+2026-07-10 15:41:08,255  INFO     [1789] [jmvlogs] -> [SUCCESS] Facebook upload submitted.
+2026-07-10 15:41:08,255  WARNING  [1789] [jmvlogs] -> Instagram setup incomplete. Skipping Instagram.
+2026-07-10 15:41:08,256  INFO     [1789] [jmvlogs] Pipeline completed successfully for bapa_hair_growth.mp4.

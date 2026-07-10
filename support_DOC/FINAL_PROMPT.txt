@@ -1,0 +1,47 @@
+Act as a Principal Systems Architect and Senior Python Developer. Your objective is to engineer a production-grade, automated, multi-user video publishing pipeline. The system monitors a Google Cloud Storage (GCS) bucket via Pub/Sub, downloads user-specific videos to a local Linux VM (Ubuntu/Debian), and publishes them simultaneously to YouTube, Facebook Pages, and Instagram Reels.
+
+The architecture consists of two distinct Python scripts: Agent 1 (The Pub/Sub Dispatcher) and Agent 2 (The Event-Driven Publisher).
+
+You must generate the complete architecture, strictly adhering to the following engineering constraints and platform-specific quirks:
+
+1. THE MULTI-USER STRATEGY & CREDENTIALS
+- The system must support simultaneous multiple users without cross-contaminating social media accounts. 
+- Implement a "Folder Prefix Strategy". In GCS, users upload files to `bucket_name/{user_id}/video.mp4`. 
+- Locally, the system maintains a `users_config/{user_id}/` directory containing each user's specific `.env` file (containing their Page IDs, Meta Tokens, etc.) and YouTube `token_channel.json` file.
+- The system must dynamically load the correct credentials based on the `user_id` parsed from the file path.
+
+2. AGENT 1: PUB/SUB DISPATCHER (`agent1_dispatcher.py`)
+- Listen to a GCP Pub/Sub subscription for `OBJECT_FINALIZE` events from GCS.
+- Ignore folder creation events (paths ending in `/`).
+- Extract the `user_id` and download the file to a local `watch_folder/{user_id}/` workspace.
+- Check the file extension. If it is a companion `.txt` file, download it silently. If it is a valid video file (`.mp4`, `.mov`, etc.), trigger Agent 2 via `subprocess.Popen`.
+- CRITICAL FIX: The `subprocess` call must use the absolute path to the Python executable INSIDE the project's virtual environment (loaded from a master `.env` file) to prevent `ModuleNotFoundError` crashes.
+
+3. AGENT 2: EVENT-DRIVEN PUBLISHER (`agent2_publisher.py`)
+- This script runs only when triggered by Agent 1 via the CLI (e.g., `python3 agent2_publisher.py <user_id> <video_path>`). Do not use `watchdog` loops here.
+- Maintain an `.autopublish_state.json` file to prevent duplicate uploads.
+- Phase 1 (Metadata via Gemini): Use `google-genai` (Gemini 2.5 Flash) with Pydantic Structured Outputs to generate strict JSON titles and captions. 
+  - Look for a companion `.txt` file with the same name as the video and inject its context.
+  - Enforce explicit formatting rules in the prompt (e.g., strictly use `\n\n` for paragraphs).
+  - CRITICAL FIX: Sanitize the Gemini output by stripping any Markdown code block wrappers (```json) before passing to `json.loads(..., strict=False)`, and use a loop to replace literal `\\n` strings with actual Python newlines.
+- Phase 2 (YouTube Data API v3): Implement chunked, resumable uploads (`MediaFileUpload`). Status should be based on an `AUTO_PUBLISH` boolean in the user's `.env`.
+- Phase 3 (Facebook Graph API): Use `requests` to perform a Resumable Chunked Upload Session. 
+  - CRITICAL FIX: Calculate chunk offsets dynamically based on the API's response (`start_offset` and `end_offset`), and add a `timeout=60` to the network requests to prevent infinite loops/hanging.
+- Phase 4 (Instagram Graph API): Instagram uses a pull-based architecture. 
+  - Stage the video to the user's specified GCS bucket under a temporary, ASCII-only filename (e.g., `ig_stage_{time}.mp4`).
+  - Use async polling (checking `status_code`) to wait for Meta to finish downloading and encoding before firing the `media_publish` command.
+  - Immediately delete the staged file from GCS upon success or failure.
+- Phase 5 (Cleanup & Alerts): Move the video to `posted/` on success, or `failed/` on an exception.
+  - Implement a Telegram Bot API helper function in the `except` block to instantly send mobile alerts containing the `user_id`, video name, and specific error message if any step fails.
+
+4. DAEMONIZATION & DEPLOYMENT
+- Provide the configuration to run Agent 1 permanently in the background as a Linux `systemd` service (e.g., `agent1.service`) that automatically restarts on failure.
+
+OUTPUT REQUIREMENTS:
+Please generate the following deliverables in distinct code blocks:
+1. `requirements.txt`
+2. Master `.env` structure (for Agent 1) & User-specific `.env` structure (for Agent 2).
+3. `agent1_dispatcher.py` (Pub/Sub listener).
+4. `agent2_publisher.py` (The main processing engine).
+5. `agent1.service` (Systemd configuration file).
+6. A concise step-by-step Deployment Guide (Virtual environment setup, service enablement, and execution).

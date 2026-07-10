@@ -1,0 +1,16 @@
+[Unit]
+Description=Podcast Autopublish Watcher Daemon
+After=network.target
+
+[Service]
+User=behera_satyaprakash
+WorkingDirectory=/home/behera_satyaprakash/autopublish_platform
+Environment="PATH=/home/behera_satyaprakash/autopublish_platform/venv/bin"
+ExecStart=/home/behera_satyaprakash/autopublish_platform/venv/bin/python agent1_dispatcher.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/home/behera_satyaprakash/autopublish_platform/output.log
+StandardError=append:/home/behera_satyaprakash/autopublish_platform/output.log
+
+[Install]
+WantedBy=multi-user.target
