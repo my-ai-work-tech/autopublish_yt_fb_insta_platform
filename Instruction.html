@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automatic Cloud Social Media Video Uploader - Documentation</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --bg-color: #f8f9fa;
+            --code-bg: #2d2d2d;
+            --text-color: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        h2 {
+            color: var(--primary-color);
+            margin-top: 2rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: var(--secondary-color);
+        }
+        pre {
+            background-color: var(--code-bg);
+            color: #ccc;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        code {
+            background-color: #eee;
+            color: #c7254e;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        .note {
+            background-color: #e7f3fe;
+            border-left: 6px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .warning {
+            background-color: #fff4e5;
+            border-left: 6px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Multi-User Cloud Social Media Pipeline</h1>
+    <p>A production-grade, event-driven architecture to automatically publish videos to YouTube, Facebook, and Instagram simultaneously using Google Cloud Pub/Sub and Gemini 2.5 Flash.</p>
+
+    <h2>1. Architecture Overview</h2>
+    <p>This system utilizes a decoupled, two-agent architecture:</p>
+    <ul>
+        <li><strong>Agent 1 (Dispatcher):</strong> Runs 24/7 as a system service. Listens to a Google Cloud Pub/Sub queue for new file uploads. Downloads the file to a user-specific folder and triggers Agent 2.</li>
+        <li><strong>Agent 2 (Publisher):</strong> An event-driven script. Generates SEO descriptions using Gemini AI, and handles complex chunked uploads to YouTube and Meta Graph APIs. Sends Telegram alerts upon failure.</li>
+    </ul>
+
+    <h2>2. Infrastructure Setup</h2>
+    
+    <h3>A. Google Cloud Platform (GCP)</h3>
+    <ol>
+        <li>Create a Google Cloud Storage (GCS) Bucket.</li>
+        <li>Enable <strong>Pub/Sub</strong> and link it to your bucket to trigger <code>OBJECT_FINALIZE</code> events.</li>
+        <li>Create a Pub/Sub Subscription for your VM to listen to.</li>
+        <li>Reserve a <strong>Static IP</strong> for your Compute Engine VM.</li>
+        <li>Assign a Service Account to the VM with <code>Storage Object Viewer</code> and <code>Pub/Sub Subscriber</code> roles.</li>
+    </ol>
+
+    <h3>B. API & Developer Portals</h3>
+    <ol>
+        <li><strong>YouTube:</strong> Create an OAuth Consent screen (set to Production) and generate a <code>token_channel.json</code> file locally.</li>
+        <li><strong>Meta (Facebook/Instagram):</strong> Use the Graph API Explorer to generate a <strong>Page Access Token</strong> with advanced permissions (<code>pages_manage_posts</code>, <code>instagram_content_publish</code>, etc.). Extend it to a 60-day token.</li>
+        <li><strong>Gemini:</strong> Generate a Google Gemini API Key via Google AI Studio.</li>
+        <li><strong>Telegram (Optional):</strong> Create a bot via BotFather to receive mobile failure alerts.</li>
+    </ol>
+
+    <h2>3. Virtual Machine (VM) Configuration</h2>
+    <p>SSH into your Linux VM and set up the Python environment.</p>
+    
+    <pre><code># Create project directory
+mkdir -p /home/behera_satyaprakash/autopublish_platform
+cd /home/behera_satyaprakash/autopublish_platform
+
+# Create specific directories
+mkdir -p watch_folder users_config
+
+# Set up Virtual Environment
+python3 -m venv venv
+source venv/bin/activate
+
+# Install required dependencies
+pip install python-dotenv google-cloud-pubsub google-cloud-storage google-genai google-api-python-client google-auth google-auth-oauthlib requests pydantic twilio</code></pre>
+
+    <h2>4. Directory Strategy & Credentials</h2>
+    <div class="note">
+        <strong>The Folder Prefix Strategy:</strong> To support multiple users without mixing accounts, files must be uploaded to GCS inside a user folder (e.g., <code>bucket-name/user_123/video.mp4</code>).
+    </div>
+    
+    <p>Create a master <code>.env</code> file in the root directory for Agent 1:</p>
+    <pre><code>PROJECT_ID="your-gcp-project-id"
+SUBSCRIPTION_ID="your-pubsub-subscription-id"
+BASE_WATCH_FOLDER="/home/behera_satyaprakash/autopublish_platform/watch_folder"
+AGENT2_SCRIPT_PATH="/home/behera_satyaprakash/autopublish_platform/agent2_publisher.py"
+VENV_PYTHON_PATH="/home/behera_satyaprakash/autopublish_platform/venv/bin/python"</code></pre>
+
+    <p>For each user, create a dedicated folder inside <code>users_config/</code> containing their specific credentials:</p>
+    <pre><code># Path: users_config/jmvlogs/.env
+GEMINI_API_KEY="AIzaSy..."
+FACEBOOK_PAGE_ID="123456789"
+INSTAGRAM_ACCOUNT_ID="987654321"
+META_ACCESS_TOKEN="EAA..."
+GCS_BUCKET_NAME="your-bucket-name"
+AUTO_PUBLISH="true"
+TELEGRAM_CHAT_ID="11223344"</code></pre>
+    <p><em>* Ensure the user's YouTube <code>token_channel.json</code> is also placed in this folder.</em></p>
+
+    <h2>5. Deployment & Execution</h2>
+    
+    <h3>Step 1: Save the Scripts</h3>
+    <p>Ensure <code>agent1_dispatcher.py</code> and <code>agent2_publisher.py</code> are saved in the <code>autopublish_platform</code> directory.</p>
+    
+    <h3>Step 2: Create the Systemd Service</h3>
+    <p>To ensure Agent 1 runs 24/7 and survives server reboots, register it as a Linux system service.</p>
+    <pre><code>sudo nano /etc/systemd/system/agent1.service</code></pre>
+    
+    <p>Paste the following configuration:</p>
+    <pre><code>[Unit]
+Description=Agent 1 PubSub Dispatcher
+After=network.target
+
+[Service]
+User=behera_satyaprakash
+WorkingDirectory=/home/behera_satyaprakash/autopublish_platform
+ExecStart=/home/behera_satyaprakash/autopublish_platform/venv/bin/python /home/behera_satyaprakash/autopublish_platform/agent1_dispatcher.py
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+
+    <h3>Step 3: Start the Daemon</h3>
+    <pre><code># Reload systemd to read the new file
+sudo systemctl daemon-reload
+
+# Enable the service to start on boot
+sudo systemctl enable agent1.service
+
+# Start the service right now
+sudo systemctl start agent1.service
+
+# Verify it is running successfully
+sudo systemctl status agent1.service</code></pre>
+
+    <h2>6. How to Use the System</h2>
+    <ol>
+        <li><strong>Companion Notes (Optional):</strong> Upload a <code>.txt</code> file to the user's GCS folder (e.g., <code>jmvlogs/video-1.txt</code>) containing context for the Gemini AI prompt.</li>
+        <li><strong>Upload Video:</strong> Upload the video file to the exact same GCS folder (e.g., <code>jmvlogs/video-1.mp4</code>).</li>
+        <li><strong>Automation:</strong> Agent 1 will detect the finalize event, download the video, and trigger Agent 2.</li>
+        <li><strong>Publishing:</strong> Agent 2 generates the descriptions, formats the JSON, and simultaneously uploads to YouTube and Meta via chunked resumable sessions.</li>
+        <li><strong>Cleanup:</strong> Upon success, the file is moved to the <code>posted/</code> directory locally, and any staging files on GCS (for Instagram) are scrubbed.</li>
+    </ol>
+    
+    <div class="warning">
+        <strong>Monitoring Errors:</strong> If an upload fails (e.g., expired OAuth token), the script will instantly send a Telegram alert to your phone containing the specific error message and user ID. You can also view live server logs by running <code>sudo journalctl -u agent1.service -f</code>.
+    </div>
+
+</div>
+
+</body>
+</html>
