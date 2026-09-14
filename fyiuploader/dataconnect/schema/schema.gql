@@ -1,0 +1,29 @@
+type UserAccount @table(key: ["phoneNumber"]) {
+  phoneNumber: String! @unique
+  createdAt: Timestamp
+}
+
+type Profile @table {
+  username: String!
+  userAccount: UserAccount!
+  lastAccessedAt: Timestamp
+}
+
+type StorageProvider @table {
+  providerName: String!
+  apiEndpoint: String
+}
+
+type UserPreference @table {
+  profile: Profile!
+  storageProvider: StorageProvider!
+  defaultFolder: String
+}
+
+type FileUploadLog @table {
+  profile: Profile!
+  storageProvider: StorageProvider!
+  fileName: String!
+  uploadTimestamp: Timestamp!
+  fileSize: Int64
+}

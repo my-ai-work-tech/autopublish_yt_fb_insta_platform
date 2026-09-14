@@ -1,0 +1,61 @@
+mutation SeedData @transaction {
+  userAccount_insertMany(data: [
+    { phoneNumber: "+15550000001", createdAt: "2023-01-01T10:00:00Z" },
+    { phoneNumber: "+15550000002", createdAt: "2023-02-01T11:00:00Z" },
+    { phoneNumber: "+15550000003", createdAt: "2023-03-01T12:00:00Z" }
+  ])
+  
+  profile_insertMany(data: [
+    { username: "alice_dev", userAccountPhoneNumber: "+15550000001" },
+    { username: "bob_explorer", userAccountPhoneNumber: "+15550000002" },
+    { username: "charlie_qc", userAccountPhoneNumber: "+15550000003" }
+  ])
+  
+  storageProvider_insertMany(data: [
+    { providerName: "CloudDrive Alpha", apiEndpoint: "https://api.alpha.com" },
+    { providerName: "SecureStorage Beta", apiEndpoint: "https://api.beta.com" },
+    { providerName: "Gamma Archive", apiEndpoint: "https://api.gamma.com" }
+  ])
+  
+  userPreference_insertMany(data: [
+    { 
+      profileId: "550e8400-e29b-41d4-a716-446655440001", 
+      storageProviderId: "550e8400-e29b-41d4-a716-446655440010", 
+      defaultFolder: "/docs" 
+    },
+    { 
+      profileId: "550e8400-e29b-41d4-a716-446655440002", 
+      storageProviderId: "550e8400-e29b-41d4-a716-446655440011", 
+      defaultFolder: "/media" 
+    },
+    { 
+      profileId: "550e8400-e29b-41d4-a716-446655440003", 
+      storageProviderId: "550e8400-e29b-41d4-a716-446655440012", 
+      defaultFolder: "/backups" 
+    }
+  ])
+  
+  fileUploadLog_insertMany(data: [
+    { 
+      profileId: "550e8400-e29b-41d4-a716-446655440001", 
+      storageProviderId: "550e8400-e29b-41d4-a716-446655440010", 
+      fileName: "report.pdf", 
+      uploadTimestamp: "2023-04-01T09:00:00Z", 
+      fileSize: 1024 
+    },
+    { 
+      profileId: "550e8400-e29b-41d4-a716-446655440002", 
+      storageProviderId: "550e8400-e29b-41d4-a716-446655440011", 
+      fileName: "profile_pic.jpg", 
+      uploadTimestamp: "2023-04-02T10:00:00Z", 
+      fileSize: 2048 
+    },
+    { 
+      profileId: "550e8400-e29b-41d4-a716-446655440003", 
+      storageProviderId: "550e8400-e29b-41d4-a716-446655440012", 
+      fileName: "notes.txt", 
+      uploadTimestamp: "2023-04-03T11:00:00Z", 
+      fileSize: 512 
+    }
+  ])
+}

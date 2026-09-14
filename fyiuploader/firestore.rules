@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow users to read and write ONLY their own profile in 'usrph'
+    match /usrph/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Allow the system to check if a specific User ID is taken
+    match /{document=**} {
+      allow read: if request.auth != null;
+    }
+  }
+}

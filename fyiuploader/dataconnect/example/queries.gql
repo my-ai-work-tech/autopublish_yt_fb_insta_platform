@@ -1,0 +1,49 @@
+mutation CreateDemoData @transaction {
+  userAccount_insert(data: {phoneNumber: "+15550100"})
+  profile_insert(data: {
+    username: "dev_user",
+    userAccountPhoneNumber: "+15550100"
+  })
+  storageProvider_insert(data: {providerName: "Google Cloud Storage", apiEndpoint: "https://storage.googleapis.com"})
+}
+
+mutation UpdateProfile($username: String!) @auth(level: USER) {
+  profile_update(key: {id_expr: "auth.uid"}, data: {username: $username})
+}
+
+mutation DeleteFileLog($id: UUID!) @auth(level: USER) {
+  fileUploadLog_delete(key: {id: $id})
+}
+
+query GetMyProfile @auth(level: USER) {
+  profile(key: {id_expr: "auth.uid"}) {
+    username
+    userAccount {
+      phoneNumber
+      createdAt
+    }
+  }
+}
+
+query ListStorageProviders @auth(level: PUBLIC, insecureReason: "Storage provider endpoints are public configuration data.") {
+  storageProviders {
+    providerName
+    apiEndpoint
+  }
+}
+
+query ListMyFiles @auth(level: USER) {
+  fileUploadLogs(where: {profile: {id: {eq_expr: "auth.uid"}}}) {
+    fileName
+    fileSize
+    uploadTimestamp
+  }
+}
+
+mutation CreateUserPreference($storageId: UUID!, $folder: String!) @auth(level: USER) {
+  userPreference_insert(data: {
+    profileId_expr: "auth.uid",
+    storageProviderId: $storageId,
+    defaultFolder: $folder
+  })
+}

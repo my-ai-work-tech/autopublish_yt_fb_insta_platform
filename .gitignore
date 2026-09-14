@@ -11,3 +11,4 @@ venv/
 *.ppk
 id_ed25519*
 id_rsa*
+user_config/
